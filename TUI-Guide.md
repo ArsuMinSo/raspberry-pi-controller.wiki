@@ -2,7 +2,7 @@
 
 ## Home — Inventory Grid
 
-The main screen. Lists all Pis with position, hostname, IP, MAC, status, Pi version, tags, and last-seen time.
+The main screen. Lists all Pis with position, hostname, IP, MAC, status, Pi version, CPU/RAM/temp, Pi time, uptime, tags, and last-seen time. Pi time and uptime are populated by a health check (`h`) and blank until one has run.
 
 | Key | Action |
 |-----|--------|
@@ -81,7 +81,7 @@ Click any column header (Position, Exit, Stdout, Stderr, Error) to sort ascendin
 
 ## Health Check
 
-Collects CPU%, RAM, disk usage via SSH. Also refreshes hostname/MAC/Pi version/serial in the database from live values.
+Collects CPU load %, RAM%, temperature, the Pi's current UTC time, and uptime via SSH. Also refreshes hostname/MAC/Pi version/serial in the database from live values. Pi Time and Uptime also appear as columns on the Home grid once a check has run.
 
 **Open:** select Pis on Home → `h`.
 
