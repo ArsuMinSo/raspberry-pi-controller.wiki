@@ -77,6 +77,8 @@ Type a command, press **Enter**. Results table shows exit code, stdout preview, 
 
 Runs up to `parallel_limit` concurrent SSH sessions; results shown once all Pis respond. Failed Pis show error reason (auth failure, timeout, etc.).
 
+Click any column header (Position, Exit, Stdout, Stderr, Error) to sort ascending, click again to sort descending — same behavior as the Home grid.
+
 ## Health Check
 
 Collects CPU%, RAM, disk usage via SSH. Also refreshes hostname/MAC/Pi version/serial in the database from live values.
