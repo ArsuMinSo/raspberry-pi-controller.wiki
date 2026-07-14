@@ -22,7 +22,7 @@ pi-controller/
 │   └── services/
 │       ├── ssh_executor.py  Paramiko wrapper, parallel execution
 │       ├── discovery.py     Ping sweep + parallel SSH probe
-│       ├── health_check.py  CPU/mem/disk collection + DB update
+│       ├── health_check.py  CPU/mem/temp/time/uptime collection + DB update
 │       └── audit_log.py     Append-only action log helpers
 ├── frontend/
 │   ├── main.py               Textual App, screen routing
