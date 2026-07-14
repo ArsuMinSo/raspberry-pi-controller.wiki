@@ -104,12 +104,17 @@ Installs the controller's SSH public key on one or more Pis using password auth 
 
 Append-only audit log of every action — commands, health checks, discoveries, key deployments. Nothing is ever deleted.
 
-**Open:** `l` from Home.
+**Open:** `l` from Home. If Pi(s) are selected on Home, Logs opens pre-filtered to those Pi(s).
 
 | Key | Action |
 |-----|--------|
 | `v` / `Enter` | View full stdout/stderr for selected row |
+| `f` | Toggle the selected-Pi(s) filter on/off |
+| `m` | Load more entries (fetch limit +300, capped at 1000) |
+| `r` | Refresh |
 | `Esc` | Back |
+
+Filtering is client-side (matches any Pi in the entry's `pis_selected` against the Home selection) — the backend `/logs` endpoint only filters by a single position. "Load more" re-fetches from the server with a higher `limit` (server max 1000).
 
 ## Settings
 
