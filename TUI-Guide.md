@@ -81,7 +81,7 @@ Click any column header (Position, Exit, Stdout, Stderr, Error) to sort ascendin
 
 ## Health Check
 
-Collects CPU load %, RAM%, temperature, the Pi's current UTC time, and uptime via SSH. Also refreshes hostname/MAC/Pi version/serial in the database from live values. Pi Time and Uptime also appear as columns on the Home grid once a check has run.
+Collects CPU load %, RAM%, temperature, and the Pi's clock/uptime (both parsed from a single `uptime` SSH call) via SSH. Also refreshes hostname/MAC/Pi version/serial in the database from live values. Pi Time and Uptime also appear as columns on the Home grid once a check has run.
 
 **Open:** select Pis on Home → `h`.
 
