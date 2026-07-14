@@ -70,12 +70,18 @@ Runs a shell command on selected Pis in parallel via SSH.
 
 Type a command, press **Enter**. Results table shows exit code, stdout preview, stderr preview per Pi.
 
+| Field | Description |
+|-------|--------------|
+| Sudo | Runs as root. Password entered here is piped to `sudo -S` non-interactively (via a temp script, to sidestep heredoc/here-string conflicts). Blank password falls back to bare `sudo <command>` (needs passwordless sudo on the Pi). |
+| Detach | Backgrounds the command (`nohup … </dev/null &>/dev/null & disown`) so SSH returns immediately instead of blocking until the command finishes. Needed for `reboot`/`shutdown`/long-running commands — the stdin redirect matters, without it the backgrounded process keeps the SSH channel open until timeout. |
+| Parallel | Max concurrent SSH sessions for this run (default 10, capped 100). This is a client-side dispatch limit in the TUI, separate from the backend's `ssh.parallel_limit` config value. |
+
 | Key | Action |
 |-----|--------|
 | `v` / `Enter` | View full stdout/stderr for row under cursor |
 | `Esc` | Back |
 
-Runs up to `parallel_limit` concurrent SSH sessions; results shown once all Pis respond. Failed Pis show error reason (auth failure, timeout, etc.).
+Results shown once all Pis respond. Failed Pis show error reason (auth failure, timeout, etc.).
 
 Click any column header (Position, Exit, Stdout, Stderr, Error) to sort ascending, click again to sort descending — same behavior as the Home grid.
 
