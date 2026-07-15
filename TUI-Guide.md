@@ -74,7 +74,8 @@ Type a command, press **Enter**. Results table shows exit code, stdout preview, 
 |-------|--------------|
 | Sudo | Runs as root. Password entered here is piped to `sudo -S` non-interactively (via a temp script, to sidestep heredoc/here-string conflicts). Blank password falls back to bare `sudo <command>` (needs passwordless sudo on the Pi). |
 | Detach | Backgrounds the command (`nohup … </dev/null &>/dev/null & disown`) so SSH returns immediately instead of blocking until the command finishes. Needed for `reboot`/`shutdown`/long-running commands — the stdin redirect matters, without it the backgrounded process keeps the SSH channel open until timeout. |
-| Parallel | Max concurrent SSH sessions for this run (default 10, capped 100). This is a client-side dispatch limit in the TUI, separate from the backend's `ssh.parallel_limit` config value. |
+
+Max concurrent SSH sessions is read from **Settings** (`s` on Home → Parallel) on screen mount — same `ssh.parallel_limit` used by health checks and discovery, not a separate per-run field.
 
 | Key | Action |
 |-----|--------|
@@ -133,6 +134,9 @@ Live-edit SSH and network config without restarting the backend. Saved to `confi
 | SSH key path | Path to private key on controller host |
 | SSH username | Default user for command/health SSH sessions |
 | SSH timeout | Per-connection timeout in seconds |
+| Retry count | SSH retry attempts on failure |
+| Retry delay | Seconds between retries |
+| Parallel | Max concurrent SSH sessions — `ssh.parallel_limit`, applies to health checks, discovery, and Execute |
 
 **Test connection** verifies SSH access to a specific IP before saving.
 
