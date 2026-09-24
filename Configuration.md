@@ -54,3 +54,17 @@ cp .env.example .env
 ```
 
 Only `DB_PASSWORD` is required by default; anything referenced as `${VAR}` in `config.yaml` is resolved from the environment.
+
+## `pi_commands` (optional)
+
+Commands run on the Pis for fleet actions. Missing keys use these defaults:
+
+```yaml
+# Optional — commands run on the Pis for fleet actions (defaults shown)
+pi_commands:
+  reboot: LC_ALL=C nohup sh -c 'sleep 3; systemctl reboot' >/dev/null 2>&1 &   # no sudo: polkit allows logind reboot on Raspberry Pi OS
+  throttled: cat /sys/devices/platform/soc/soc:firmware/get_throttled 2>/dev/null || vcgencmd get_throttled
+  disk: df -P /
+```
+
+Edited in `config.yaml` only — not through the API or UI. Reboot needs polkit to allow logind reboot for the SSH user (Raspberry Pi OS default); otherwise set your own command. See [[Web Page]].

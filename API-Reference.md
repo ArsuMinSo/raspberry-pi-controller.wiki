@@ -21,6 +21,9 @@ finishes (`done`/`total`), `finished: true` at the end. Jobs cut off by a backen
 | `POST` | `/users/{id}/revoke-sessions` | Log a user out everywhere | admin |
 | `GET` | `/health` | Backend + DB liveness | public |
 | `GET` | `/actions/{action_id}` | Progress + per-Pi results of any background action | viewer |
+| `POST` | `/pi/reboot` | Reboot selected Pis (background; see `pi_commands.reboot`) | operator |
+| `POST` | `/diagnostics` | Throttling/under-voltage flags + root disk usage per Pi (background) | operator |
+| `GET` | `/fleet/summary?stale_hours=24` | Counts, stale / never-seen Pis, top 5 by temp / CPU / RAM (DB only) | viewer |
 | `GET` | `/pi/list` | List Pis (status/tags/version filter, paginated) | viewer |
 | `GET` | `/pi/{position}/status` | Single Pi detail | viewer |
 | `POST` | `/pi` | Create Pi | admin |

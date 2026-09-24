@@ -5,6 +5,9 @@
 - **Inventory:** search, status filter, numeric position sort, CPU/RAM/temp; select Pis → *Health check*
   (operator+) → live progress per Pi.
 - **Menu** on the left: pinned open from 768 px wide; drag its right edge to resize (double-click resets); collapse with « (then ☰ opens it), pin again with 📌 — remembered per browser.
+- **Fleet** (operator+): selection → *Diagnostics* (throttling / power / disk per Pi) or *Reboot* (confirm; a health
+  check ~90 s later shows per Pi whether it really rebooted). Summary strip above the list: counts, stale Pis
+  (click to select), hottest Pi, last health check.
 - **Users** (admin): create (password twice, *must change at first login* on by default), change role, disable/enable,
   reset password, end sessions. Never deleted — disabled instead; the last active admin is protected.
 - **Pi detail**, **Activity log** (operator+; Pi actions + logins/changes), **Account** (change password — entered twice —,
