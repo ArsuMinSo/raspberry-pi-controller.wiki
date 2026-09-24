@@ -21,7 +21,7 @@ Full per-endpoint table: [[API Reference]].
 - Changing your password, an admin resetting it, or an admin disabling your account ends your other sessions.
 - Passwords: at least 12 characters; setting or changing asks **twice** (entry + confirmation).
 
-**Try it in the browser:** open `http://<server>:8000/api/v1/docs` → `POST /auth/login` → *Try it out* → copy the
+**Try it in the browser:** open `http://<server>/api/v1/docs` → `POST /auth/login` → *Try it out* → copy the
 `token` from the response → **Authorize** (top right) → paste the token → every endpoint now runs as you.
 Log out with `POST /auth/logout` when done.
 
@@ -48,7 +48,7 @@ sudo /opt/pi-controller/scripts/tui.sh
   (created by `deploy.sh`, mode 600) and talks to the backend on `127.0.0.1`.
 - Has admin rights. Actions are logged as `local-tui (<your unix user>)`.
 - The backend accepts the key only on direct connections from `127.0.0.1` without `X-Forwarded-For`, so it can't be
-  used over the network (nginx, once added, also strips the key header).
+  used over the network (nginx also strips the key header).
 - Rotate the key: `sudo /opt/pi-controller/scripts/manage.sh rotate-tui-key`.
 
 ## Activity log

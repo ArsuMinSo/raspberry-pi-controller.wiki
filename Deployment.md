@@ -18,9 +18,20 @@ sudo bash scripts/deploy.sh
 6. Creates `.env` if missing — prompts for `DB_PASSWORD` **3 times** (all must match, no `'`), stores it single-quoted, `chmod 600`
 7. Runs `scripts/setup_db.sh`: creates role + DB, backs up the DB (`/var/backups/pi-controller/`) if migrations are pending, applies only new migrations
 8. Creates the TUI break-glass key `/opt/pi-controller/.tui-key` if missing and lists web users
-9. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
+9. Installs nginx (if missing), writes `/etc/nginx/sites-available/pi-controller` + `snippets/pi-controller-proxy.conf`, disables the default site, `nginx -t`, reload
+10. Writes `/etc/systemd/system/pi-controller.service` (uvicorn on `127.0.0.1:8000` when nginx is up), enables + restarts it
 
 Re-running the script is safe — it updates the existing install.
+
+## nginx
+
+**nginx:** `deploy.sh` installs nginx and serves everything on **port 80**: the web page at `/` (from
+`/opt/pi-controller/web-current`, a placeholder until the first web release) and the API at `/api/` (proxied to
+uvicorn, which listens on `127.0.0.1:8000` only). nginx rate-limits logins per IP, adds security headers, overwrites
+`X-Forwarded-For` (so the backend sees the real client IP) and strips the TUI key header. Config:
+`deploy/nginx/`. If `nginx -t` fails, the site is disabled and uvicorn stays reachable on `0.0.0.0:8000`.
+
+Logs: `/var/log/nginx/pi-controller.{access,error}.log`.
 
 ## Settings persist across updates
 
@@ -49,7 +60,7 @@ Type=simple
 User=pi_controller
 WorkingDirectory=/opt/pi-controller
 EnvironmentFile=/opt/pi-controller/.env
-ExecStart=/opt/pi-controller/.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 1
+ExecStart=/opt/pi-controller/.venv/bin/uvicorn backend.main:app --host 127.0.0.1 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips 127.0.0.1
 Restart=on-failure
 RestartSec=5
 
@@ -63,6 +74,6 @@ WantedBy=multi-user.target
 
 - First deploy with accounts: create an admin — `sudo /opt/pi-controller/scripts/manage.sh create-user <name> --role admin`.
 - TUI: local break-glass only, on this server — `sudo /opt/pi-controller/scripts/tui.sh`. See [[Users and Access]].
-- API is plain HTTP on `0.0.0.0:8000` until nginx is added (design phase 0) — logins cross the LAN unencrypted.
+- Web page + API: `http://<server>/` (nginx, port 80). Plain HTTP — logins cross the LAN unencrypted until HTTPS is added.
 - Check service status: `systemctl status pi-controller`
 - Logs: `journalctl -u pi-controller -f`

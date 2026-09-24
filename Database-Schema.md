@@ -5,6 +5,7 @@ Defined in `migrations/*.sql`, applied in order by `scripts/setup_db.sh` (not au
 | Migration | Does |
 |-----------|------|
 | `001_init.sql` | Initial `raspberries` + `actions_log` |
+| `004_jobs.sql` | `action_results` (per-Pi results of background actions, append-only); `actions_log.status` gains `interrupted` |
 | `003_auth.sql` | `users`, `sessions`, `audit_events` (append-only); `actions_log.user_id`, `scheduled_tasks.owner_user_id` — see [[Users and Access]] |
 | `002_mac_pk.sql` | MAC becomes primary key (drops `id`), `position` widened to VARCHAR(20), MACs lowercased, health-stat columns, `scheduled_tasks` table. **Aborts without changes** if any Pi has the all-zeros placeholder MAC or two Pis share a MAC — fix those rows first. |
 
@@ -83,6 +84,21 @@ Append-only (`no_delete_audit_events` rule). Everything that isn't a Pi operatio
 | target | VARCHAR(255) | position, username, task name… |
 | details | JSONB | event-specific, never secrets |
 | ip / user_agent | VARCHAR | |
+
+## `action_results`
+
+Append-only (`no_delete_action_results` rule). One row per Pi as soon as it finishes — progress for the web page.
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | SERIAL PK | |
+| action_id | INT → actions_log | |
+| position | VARCHAR(20) | |
+| exit_code | INT | |
+| stdout / stderr / error | TEXT | |
+| details | JSONB | action-specific (health: cpu/mem/temp/pi_time/uptime) |
+| duration_ms | INT | |
+| finished_at | TIMESTAMPTZ | |
 
 ## `schema_migrations`
 
