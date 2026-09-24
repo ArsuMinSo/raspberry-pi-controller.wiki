@@ -41,7 +41,7 @@ Type=simple
 User=pi_controller
 WorkingDirectory=/opt/pi-controller
 EnvironmentFile=/opt/pi-controller/.env
-ExecStart=/opt/pi-controller/.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 4
+ExecStart=/opt/pi-controller/.venv/bin/uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 1
 Restart=on-failure
 RestartSec=5
 
@@ -50,6 +50,8 @@ WantedBy=multi-user.target
 ```
 
 ## Notes
+
+- **Keep `--workers 1`.** The scheduler and runtime settings are per-process: with N workers each scheduled task runs N times and Settings changes reach only one worker.
 
 - TUI is a separate client — run it wherever an admin needs it (`python -m frontend.main`), pointed at the backend host. It is not installed by `deploy.sh`.
 - No auth on the API — deploy only on a trusted/isolated network. See [[Home]].
