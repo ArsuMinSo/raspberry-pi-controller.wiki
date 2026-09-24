@@ -60,7 +60,7 @@ WantedBy=multi-user.target
 
 - **Keep `--workers 1`.** The scheduler and runtime settings are per-process: with N workers each scheduled task runs N times and Settings changes reach only one worker.
 
-- TUI is a separate client — run it wherever an admin needs it (`python -m frontend.main`), pointed at the backend host. It is not installed by `deploy.sh`.
+- TUI is a separate client — run it wherever an admin needs it (`.venv/bin/python -m frontend.main` — use the project venv, not system Python; see [[Installation]]), pointed at the backend host. It is not installed by `deploy.sh`.
 - No auth on the API — deploy only on a trusted/isolated network. See [[Home]].
 - Check service status: `systemctl status pi-controller`
 - Logs: `journalctl -u pi-controller -f`
