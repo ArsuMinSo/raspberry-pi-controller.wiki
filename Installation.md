@@ -85,8 +85,8 @@ Distribute it to Pis using one of:
 ## Running Tests
 
 ```bash
-source .venv/bin/activate
-pytest tests/ -v
+bash scripts/run_tests.sh          # all tests
+bash scripts/run_tests.sh -k mac   # extra args go to pytest
 ```
 
-SSH is mocked (no live Pis). DB/API tests need a PostgreSQL test database — `TEST_DATABASE_URL`, default `postgresql://pi_controller:test@localhost/pi_controller_test`; tables are dropped and rebuilt from `migrations/*.sql`.
+Run on a dev machine, not the production server. First run creates PostgreSQL role `pi_test` + database `pi_controller_test` (via `sudo -u postgres`) and a `.venv` with dev dependencies. SSH is mocked — no live Pis needed. The fixture drops and rebuilds tables from `migrations/*.sql`, so the script refuses any `TEST_DATABASE_URL` not pointing at `pi_controller_test`, and unsets `DB_PASSWORD`; tests also set `PI_CONTROLLER_DISABLE_SCHEDULER=1` so app startup doesn't start the scheduler against the real database.
