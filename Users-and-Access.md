@@ -6,8 +6,8 @@ The API requires a login. Every action is recorded with the name of whoever did 
 
 | Role | Can |
 |------|-----|
-| **viewer** | See inventory, Pi status, health results, action results, activity log |
-| **operator** | viewer + run health checks, kill processes, restart services, discovery scan, view scheduled tasks |
+| **viewer** | See inventory, Pi status, health results, action results (no activity log) |
+| **operator** | viewer + activity log, run health checks, kill processes, restart services, discovery scan, view scheduled tasks |
 | **admin** | everything: run arbitrary commands (incl. sudo), add/edit/delete Pis, deploy SSH key, settings, scheduled tasks, users |
 
 Full per-endpoint table: [[API Reference]].

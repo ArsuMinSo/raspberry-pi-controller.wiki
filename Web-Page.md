@@ -4,7 +4,8 @@
 
 - **Inventory:** search, status filter, numeric position sort, CPU/RAM/temp; select Pis → *Health check*
   (operator+) → live progress per Pi.
-- **Pi detail**, **Activity log** (Pi actions + logins/changes), **Account** (change password — entered twice —,
+- **Menu** on the left: pinned open from 768 px wide; collapse with « (then ☰ opens it), pin again with 📌 — remembered per browser.
+- **Pi detail**, **Activity log** (operator+; Pi actions + logins/changes), **Account** (change password — entered twice —,
   sessions, logout). Accounts flagged *must change password* go to Account first.
 - Session lives in the browser tab (sessionStorage), 12 h max.
 
@@ -22,5 +23,7 @@ bash scripts/release_web.sh      # builds web/, publishes GitHub release web-<da
 The server picks it up on the next `sudo ./scripts/deploy.sh`: it installs the newest `web-*` release whose commit
 is part of the deployed code (so the page is never newer than the API), verifies the checksum, switches
 `/opt/pi-controller/web-current` atomically and keeps the last 3. Offline / no release → keeps the current page.
+
+Theme: Noctura graphite (dark, warm cream text, muted graphite accent) — `web/src/theme/variables.scss`.
 
 Roles and login: [[Users and Access]]. Deploy: [[Deployment]].

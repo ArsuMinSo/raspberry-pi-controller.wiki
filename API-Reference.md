@@ -36,8 +36,8 @@ finishes (`done`/`total`), `finished: true` at the end. Jobs cut off by a backen
 | `GET` | `/health/{action_id}` | Get health check results | viewer |
 | `POST` | `/discovery/scan` | Scan subnet, probe Pis, update DB (background → `action_id`) | operator |
 | `GET` | `/discovery/scan/{action_id}` | Discovery result | viewer |
-| `GET` | `/logs` | Pi operations log (actions_log) | viewer |
-| `GET` | `/logs/events` | Logins, edits, settings, user changes (audit_events) | viewer |
+| `GET` | `/logs` | Pi operations log (actions_log) | operator |
+| `GET` | `/logs/events` | Logins, edits, settings, user changes (audit_events) | operator |
 | `GET` | `/tasks` | Scheduled tasks | operator |
 | `POST`/`PATCH`/`DELETE` | `/tasks[/{id}]` | Manage scheduled tasks | admin |
 | `GET` | `/settings` | Get current SSH + network config | admin |
