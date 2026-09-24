@@ -33,7 +33,7 @@ sudo /opt/pi-controller/scripts/manage.sh list-users
 sudo /opt/pi-controller/scripts/manage.sh reset-password <name>
 ```
 
-Admins can also do this through the API (`/api/v1/users`) — and later in the web page. Users are never deleted
+Admins can also do this in the web page (**Users**, admin only) or through the API (`/api/v1/users`). Users are never deleted
 (their history refers to them); disable them instead. The last active admin can't be demoted or disabled.
 
 ## TUI — local break-glass access
