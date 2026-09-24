@@ -75,7 +75,7 @@ From project working memory (`CLAUDE.md`) — current implementation has evolved
 - Append-only audit log — no deletes (enforced by a DB rule, not just app logic)
 - Trust admin: no shell sanitization on executed commands
 - Single user (`admin`) — multi-user is a future v2 idea
-- No auth on the API — localhost/isolated-LAN trust model
+- ~~No auth on the API~~ — **superseded:** users/roles/sessions + audit trail; TUI via local break-glass key ([[Users and Access]])
 - SSH execution is **parallel** (`ThreadPoolExecutor`, `parallel_limit` in config) — superseded the original "serial v1" plan
 - Frontend is **Textual**, not the originally planned PyRatatui
 - Retry 3x immediate on SSH failure

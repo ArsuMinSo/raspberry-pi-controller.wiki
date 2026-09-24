@@ -1,29 +1,42 @@
 # API Reference
 
-Full interactive docs at `http://localhost:8000/docs` (Swagger UI, live from the running backend).
+Everything is under **`/api/v1`**. Full interactive docs at `http://localhost:8000/api/v1/docs`.
+All endpoints need `Authorization: Bearer <token>` from `POST /api/v1/auth/login`, except login and `GET /health`.
+Minimum role in the last column.
 
-| Method | Path | Description |
-|--------|------|-------------|
-| `GET` | `/health` | Backend + DB liveness |
-| `GET` | `/pi/list` | List Pis (status/tags/version filter, paginated) |
-| `GET` | `/pi/{position}/status` | Single Pi detail |
-| `POST` | `/pi` | Create Pi — `mac` required, unique, not all-zeros (409 on duplicate position/MAC) |
-| `PATCH` | `/pi/{position}` | Update Pi fields; `position` in body renames it (409 if taken) |
-| `DELETE` | `/pi/{position}` | Delete Pi |
-| `POST` | `/pi/bulk` | Bulk create — skips duplicate positions/MACs per item |
-| `POST` | `/pi/deploy-key` | Deploy SSH public key via password auth |
-| `POST` | `/command/execute` | Run shell command on Pis |
-| `GET` | `/command/{action_id}` | Get command results |
-| `POST` | `/process/kill` | Kill process by name (SIGTERM or SIGKILL) |
-| `POST` | `/service/restart` | Restart systemd unit |
-| `POST` | `/health/trigger` | Trigger health check (selected or all) |
-| `GET` | `/health/{action_id}` | Get health check results |
-| `POST` | `/discovery/scan` | Scan subnet, probe Pis, update DB |
-| `GET` | `/logs` | Query audit log |
-| `GET` | `/settings` | Get current SSH + network config |
-| `PATCH` | `/settings` | Update config (persisted to config.yaml) |
-| `POST` | `/settings/test` | Test SSH connection to IP |
+| Method | Path | Description | Role |
+|--------|------|-------------|------|
+| `POST` | `/auth/login` | Username + password → 12 h session token | public |
+| `POST` | `/auth/logout` | End this session | any |
+| `GET` | `/auth/me` | Current user | any |
+| `POST` | `/auth/me/password` | Change own password (current + new twice) | any |
+| `GET`/`DELETE` | `/auth/me/sessions[/{id}]` | List / end own sessions | any |
+| `GET`/`POST` | `/users` | List / create users | admin |
+| `PATCH` | `/users/{id}` | Change role, enable/disable (disable ends sessions) | admin |
+| `POST` | `/users/{id}/password` | Reset password (ends sessions) | admin |
+| `POST` | `/users/{id}/revoke-sessions` | Log a user out everywhere | admin |
+| `GET` | `/health` | Backend + DB liveness | public |
+| `GET` | `/pi/list` | List Pis (status/tags/version filter, paginated) | viewer |
+| `GET` | `/pi/{position}/status` | Single Pi detail | viewer |
+| `POST` | `/pi` | Create Pi | admin |
+| `PATCH` | `/pi/{position}` | Update Pi fields | admin |
+| `DELETE` | `/pi/{position}` | Delete Pi | admin |
+| `POST` | `/pi/bulk` | Bulk create with MAC deduplication | admin |
+| `POST` | `/pi/deploy-key` | Deploy SSH public key via password auth | admin |
+| `POST` | `/command/execute` | Run shell command on Pis | admin |
+| `GET` | `/command/{action_id}` | Get command results | viewer |
+| `POST` | `/process/kill` | Kill process by name (SIGTERM or SIGKILL) | operator |
+| `POST` | `/service/restart` | Restart systemd unit | operator |
+| `POST` | `/health/trigger` | Trigger health check (selected or all) | operator |
+| `GET` | `/health/{action_id}` | Get health check results | viewer |
+| `POST` | `/discovery/scan` | Scan subnet, probe Pis, update DB | operator |
+| `GET` | `/logs` | Pi operations log (actions_log) | viewer |
+| `GET` | `/logs/events` | Logins, edits, settings, user changes (audit_events) | viewer |
+| `GET` | `/tasks` | Scheduled tasks | operator |
+| `POST`/`PATCH`/`DELETE` | `/tasks[/{id}]` | Manage scheduled tasks | admin |
+| `GET` | `/settings` | Get current SSH + network config | admin |
+| `PATCH` | `/settings` | Update config (persisted to config.yaml) | admin |
+| `POST` | `/settings/test` | Test SSH connection to IP | admin |
 
-Routes are grouped by file in `backend/routes/`: `pi.py`, `health.py`, `command.py`, `process.py`, `service.py`, `logs.py`, `discovery.py`, `settings.py`. See [[Development]] for the full project structure.
+Routes are grouped by file in `backend/routes/`. Roles, sessions and the audit trail: [[Users and Access]]. Design: `docs/design/web-service.md`.
 
-No auth — backend trusts localhost / isolated LAN by design (see [[Home]] tech stack / locked decisions).

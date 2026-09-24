@@ -56,16 +56,16 @@ Edit `config.yaml` to match your environment — see [[Configuration]] for the f
 
 ```bash
 source .venv/bin/activate
-DB_PASSWORD=changeme uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 4
+DB_PASSWORD=changeme uvicorn backend.main:app --host 0.0.0.0 --port 8000 --workers 1
 ```
 
-Interactive API docs available at `http://localhost:8000/docs`.
+Interactive API docs available at `http://localhost:8000/api/v1/docs`.
+
+The API needs a login — create the first admin: `sudo /opt/pi-controller/scripts/manage.sh create-user <name> --role admin` (see [[Users and Access]]).
 
 ### TUI
 
-```bash
-.venv/bin/python -m frontend.main
-```
+Local break-glass tool, run on the controller: `sudo /opt/pi-controller/scripts/tui.sh` — see [[Users and Access]].
 
 Run it from the project venv, not the system Python — distro packages can be far older (Ubuntu 25.04 ships Textual 2.1.1; the TUI needs ≥ 8) and fail with `MarkupError` or `Error in stylesheet`.
 

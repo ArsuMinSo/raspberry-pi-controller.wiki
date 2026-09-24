@@ -21,6 +21,7 @@ Remote supervisor for Raspberry Pi kiosks on an isolated LAN. Monitor health, ex
 ## Pages
 
 - [[Installation]] — requirements, setup, running backend + TUI
+- [[Users and Access]] — roles, login, TUI break-glass key, activity log
 - [[Configuration]] — config.yaml reference, .env
 - [[TUI Guide]] — every screen, every keybinding
 - [[API Reference]] — REST endpoints

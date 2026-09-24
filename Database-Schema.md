@@ -5,6 +5,7 @@ Defined in `migrations/*.sql`, applied in order by `scripts/setup_db.sh` (not au
 | Migration | Does |
 |-----------|------|
 | `001_init.sql` | Initial `raspberries` + `actions_log` |
+| `003_auth.sql` | `users`, `sessions`, `audit_events` (append-only); `actions_log.user_id`, `scheduled_tasks.owner_user_id` — see [[Users and Access]] |
 | `002_mac_pk.sql` | MAC becomes primary key (drops `id`), `position` widened to VARCHAR(20), MACs lowercased, health-stat columns, `scheduled_tasks` table. **Aborts without changes** if any Pi has the all-zeros placeholder MAC or two Pis share a MAC — fix those rows first. |
 
 ## `raspberries`
@@ -45,6 +46,43 @@ Append-only audit log — a `DO INSTEAD NOTHING` rule blocks all `DELETE`s.
 | duration_ms | INT | |
 
 Indexes: `timestamp DESC`, `user`, `status`.
+
+## `users`
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | SERIAL PK | |
+| username | VARCHAR(32) UNIQUE | lowercase |
+| password_hash | TEXT | argon2id |
+| role | VARCHAR(10) | `viewer` / `operator` / `admin` |
+| is_active | BOOLEAN | disabled users can't log in (never deleted) |
+| must_change_password | BOOLEAN | set for accounts created/reset by an admin |
+| created_at / updated_at / last_login_at | TIMESTAMPTZ | |
+
+## `sessions`
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | SERIAL PK | |
+| user_id | INT → users | ON DELETE CASCADE |
+| token_hash | CHAR(64) UNIQUE | sha256 of the bearer token — the token itself is never stored |
+| created_at / last_used_at / expires_at / revoked_at | TIMESTAMPTZ | expires 12 h after login |
+| ip / user_agent | VARCHAR | |
+
+## `audit_events`
+
+Append-only (`no_delete_audit_events` rule). Everything that isn't a Pi operation — see [[Users and Access]].
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | SERIAL PK | |
+| ts | TIMESTAMPTZ | |
+| user_id | INT → users | NULL for TUI / failed logins / system |
+| username | VARCHAR(64) | e.g. `alice`, `local-tui (bob)`, `cli (bob)` |
+| event | VARCHAR(40) | `login`, `pi_updated`, `settings_changed`, … |
+| target | VARCHAR(255) | position, username, task name… |
+| details | JSONB | event-specific, never secrets |
+| ip / user_agent | VARCHAR | |
 
 ## `schema_migrations`
 

@@ -17,7 +17,8 @@ sudo bash scripts/deploy.sh
 5. Builds `config.yaml`: first install copies `config.example.yaml`; updates merge the backup over `config.example.yaml`
 6. Creates `.env` if missing — prompts for `DB_PASSWORD` **3 times** (all must match, no `'`), stores it single-quoted, `chmod 600`
 7. Runs `scripts/setup_db.sh`: creates role + DB, backs up the DB (`/var/backups/pi-controller/`) if migrations are pending, applies only new migrations
-8. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
+8. Creates the TUI break-glass key `/opt/pi-controller/.tui-key` if missing and lists web users
+9. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
 
 Re-running the script is safe — it updates the existing install.
 
@@ -60,7 +61,8 @@ WantedBy=multi-user.target
 
 - **Keep `--workers 1`.** The scheduler and runtime settings are per-process: with N workers each scheduled task runs N times and Settings changes reach only one worker.
 
-- TUI is a separate client — run it wherever an admin needs it (`.venv/bin/python -m frontend.main` — use the project venv, not system Python; see [[Installation]]), pointed at the backend host. It is not installed by `deploy.sh`.
-- No auth on the API — deploy only on a trusted/isolated network. See [[Home]].
+- First deploy with accounts: create an admin — `sudo /opt/pi-controller/scripts/manage.sh create-user <name> --role admin`.
+- TUI: local break-glass only, on this server — `sudo /opt/pi-controller/scripts/tui.sh`. See [[Users and Access]].
+- API is plain HTTP on `0.0.0.0:8000` until nginx is added (design phase 0) — logins cross the LAN unencrypted.
 - Check service status: `systemctl status pi-controller`
 - Logs: `journalctl -u pi-controller -f`
