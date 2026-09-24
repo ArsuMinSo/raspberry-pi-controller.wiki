@@ -21,6 +21,10 @@ Full per-endpoint table: [[API Reference]].
 - Changing your password, an admin resetting it, or an admin disabling your account ends your other sessions.
 - Passwords: at least 12 characters; setting or changing asks **twice** (entry + confirmation).
 
+**Try it in the browser:** open `http://<server>:8000/api/v1/docs` → `POST /auth/login` → *Try it out* → copy the
+`token` from the response → **Authorize** (top right) → paste the token → every endpoint now runs as you.
+Log out with `POST /auth/logout` when done.
+
 ## Managing users (on the server)
 
 ```bash
