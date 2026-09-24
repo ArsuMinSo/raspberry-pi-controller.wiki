@@ -1,6 +1,6 @@
 # Configuration
 
-Main config lives in `config.yaml`. `network.*` and `ssh.*` settings can also be changed live from the TUI **Settings** screen (`s` on Home) without restarting the backend — changes persist back to `config.yaml`.
+Main config lives in `config.yaml`. `config.yaml` is not tracked in git — create it from the template: `cp config.example.yaml config.yaml` (`deploy.sh` does this on first install). Set `PI_CONTROLLER_CONFIG` to use a different path. `network.*` and `ssh.*` settings can also be changed live from the TUI **Settings** screen (`s` on Home) without restarting the backend — changes persist back to `config.yaml`.
 
 ```yaml
 database:

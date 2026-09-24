@@ -46,6 +46,8 @@ cp .env.example .env
 # edit .env → DB_PASSWORD=changeme
 ```
 
+`config.yaml` is not tracked in git — create it from the template: `cp config.example.yaml config.yaml` (`deploy.sh` does this on first install). Set `PI_CONTROLLER_CONFIG` to use a different path.
+
 Edit `config.yaml` to match your environment — see [[Configuration]] for the full reference.
 
 ## Running

@@ -52,7 +52,7 @@ pi-controller/
 │   └── setup_db.sh
 ├── systemd/
 │   └── pi-controller.service
-├── config.yaml               Main configuration (edited by Settings screen)
+├── config.example.yaml       Config template → copy to config.yaml (gitignored, edited by Settings screen)
 ├── requirements.txt
 ├── requirements-dev.txt
 └── .env.example

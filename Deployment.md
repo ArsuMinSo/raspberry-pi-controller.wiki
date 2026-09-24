@@ -14,7 +14,7 @@ sudo bash scripts/deploy.sh
 2. Creates system user `pi_controller` (no login shell, no home dir)
 3. Clones (or `git pull --ff-only` on re-run) into `/opt/pi-controller` — on re-run, `config.yaml` is backed up first (see below)
 4. Creates venv at `/opt/pi-controller/.venv`, installs `requirements.txt`
-5. Merges the backed-up settings into the new `config.yaml`
+5. Builds `config.yaml`: first install copies `config.example.yaml`; updates merge the backup over `config.example.yaml`
 6. Creates `.env` if missing — prompts for `DB_PASSWORD` **3 times** (all must match, no `'`), stores it single-quoted, `chmod 600`
 7. Runs `scripts/setup_db.sh`: creates role + DB, backs up the DB (`/var/backups/pi-controller/`) if migrations are pending, applies only new migrations
 8. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
@@ -24,12 +24,13 @@ Re-running the script is safe — it updates the existing install.
 ## Settings persist across updates
 
 - **`.env`** (`DB_PASSWORD`) is gitignored and only created on first install — never overwritten.
-- **`config.yaml`** is tracked in git but rewritten by the TUI Settings screen. Before `git pull`, `deploy.sh` copies it to `config.yaml.bak-<timestamp>` and resets the tracked file so the pull can fast-forward. After the pull it merges the two: **every existing value is kept**, and options newly added by the update get their defaults. If the pull fails, the backup is restored and the deploy stops.
-- Backups are not deleted automatically — clean up old `config.yaml.bak-*` files when you like.
+- **`config.yaml`** is gitignored (template: `config.example.yaml`) and rewritten by the TUI Settings screen. Before `git pull`, `deploy.sh` copies it to `config.yaml.bak-<timestamp>`. After the pull it rebuilds `config.yaml` from `config.example.yaml` + the backup: **every existing value is kept**, and options newly added by the update get their defaults. If the pull fails, the backup is restored and the deploy stops.
+- Installs from before `config.yaml` was untracked: the update's `git pull` removes the tracked file, and the step above recreates it from the backup — nothing to do by hand.
+- Only the newest 10 `config.yaml.bak-*` files are kept; older ones are deleted on deploy.
 
 ## Database updates
 
-Only migrations not yet in `schema_migrations` run, each in its own transaction. If migrations are pending, a `pg_dump -Fc` backup is written to `/var/backups/pi-controller/pi_controller-<timestamp>.dump` first (restore: `sudo -u postgres pg_restore -c -d pi_controller <file>`).
+Only migrations not yet in `schema_migrations` run, each in its own transaction. If migrations are pending, a `pg_dump -Fc` backup is written to `/var/backups/pi-controller/pi_controller-<timestamp>.dump` first (newest 10 kept; set `BACKUP_KEEP` to change) (restore: `sudo -u postgres pg_restore -c -d pi_controller <file>`).
 
 If a migration fails: it is rolled back (DB unchanged), `/opt/pi-controller` is reset to the previous commit, `config.yaml` is restored, and the service is **not** restarted — it keeps running the old version. Fix the cause (the error says what, e.g. placeholder MACs) and re-run.
 
