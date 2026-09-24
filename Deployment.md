@@ -15,8 +15,8 @@ sudo bash scripts/deploy.sh
 3. Clones (or `git pull --ff-only` on re-run) into `/opt/pi-controller` — on re-run, `config.yaml` is backed up first (see below)
 4. Creates venv at `/opt/pi-controller/.venv`, installs `requirements.txt`
 5. Merges the backed-up settings into the new `config.yaml`
-6. Creates `.env` (prompts for `DB_PASSWORD` if missing), `chmod 600`
-7. Runs `scripts/setup_db.sh` to provision PostgreSQL
+6. Creates `.env` if missing — prompts for `DB_PASSWORD` **3 times** (all must match, no `'`), stores it single-quoted, `chmod 600`
+7. Runs `scripts/setup_db.sh`: creates role + DB, backs up the DB (`/var/backups/pi-controller/`) if migrations are pending, applies only new migrations
 8. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
 
 Re-running the script is safe — it updates the existing install.
@@ -27,7 +27,13 @@ Re-running the script is safe — it updates the existing install.
 - **`config.yaml`** is tracked in git but rewritten by the TUI Settings screen. Before `git pull`, `deploy.sh` copies it to `config.yaml.bak-<timestamp>` and resets the tracked file so the pull can fast-forward. After the pull it merges the two: **every existing value is kept**, and options newly added by the update get their defaults. If the pull fails, the backup is restored and the deploy stops.
 - Backups are not deleted automatically — clean up old `config.yaml.bak-*` files when you like.
 
-> ⚠ `setup_db.sh` runs on every deploy and applies all `migrations/*.sql`. Back up the DB before updating across a schema change (e.g. `002_mac_pk.sql`) — see [[Database Schema]].
+## Database updates
+
+Only migrations not yet in `schema_migrations` run, each in its own transaction. If migrations are pending, a `pg_dump -Fc` backup is written to `/var/backups/pi-controller/pi_controller-<timestamp>.dump` first (restore: `sudo -u postgres pg_restore -c -d pi_controller <file>`).
+
+If a migration fails: it is rolled back (DB unchanged), `/opt/pi-controller` is reset to the previous commit, `config.yaml` is restored, and the service is **not** restarted — it keeps running the old version. Fix the cause (the error says what, e.g. placeholder MACs) and re-run.
+
+The first deploy after this change re-applies `001` and `002` once to fill `schema_migrations` — both are idempotent. See [[Database Schema]].
 
 ## systemd unit
 

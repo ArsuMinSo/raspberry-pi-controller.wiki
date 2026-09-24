@@ -1,6 +1,6 @@
 # Database Schema
 
-Defined in `migrations/*.sql`, applied in order by `scripts/setup_db.sh` (not automatically by the backend). Migrations are safe to re-run.
+Defined in `migrations/*.sql`, applied in order by `scripts/setup_db.sh` (not automatically by the backend). Applied migrations are recorded in the `schema_migrations` table, so each runs once. Every migration runs in a single transaction with its record — if it fails, nothing is changed. When migrations are pending on a database that already has tables, a `pg_dump` backup is written to `/var/backups/pi-controller/` first.
 
 | Migration | Does |
 |-----------|------|
@@ -45,6 +45,15 @@ Append-only audit log — a `DO INSTEAD NOTHING` rule blocks all `DELETE`s.
 | duration_ms | INT | |
 
 Indexes: `timestamp DESC`, `user`, `status`.
+
+## `schema_migrations`
+
+| Column | Type | Notes |
+|--------|------|-------|
+| filename | VARCHAR(255) PK | e.g. `002_mac_pk.sql` |
+| applied_at | TIMESTAMP | default NOW() |
+
+Created by `setup_db.sh`, not by a migration.
 
 ## `scheduled_tasks`
 
