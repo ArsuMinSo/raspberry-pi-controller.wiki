@@ -1,21 +1,27 @@
 # Database Schema
 
-Defined in `migrations/001_init.sql`, applied automatically on first backend start (or run `scripts/setup_db.sh`).
+Defined in `migrations/*.sql`, applied in order by `scripts/setup_db.sh` (not automatically by the backend). Migrations are safe to re-run.
+
+| Migration | Does |
+|-----------|------|
+| `001_init.sql` | Initial `raspberries` + `actions_log` |
+| `002_mac_pk.sql` | MAC becomes primary key (drops `id`), `position` widened to VARCHAR(20), MACs lowercased, health-stat columns, `scheduled_tasks` table. **Aborts without changes** if any Pi has the all-zeros placeholder MAC or two Pis share a MAC — fix those rows first. |
 
 ## `raspberries`
 
 | Column | Type | Notes |
 |--------|------|-------|
-| id | SERIAL PK | |
-| mac | VARCHAR(17) | NOT unique — Pi models share prefixes / re-imaged devices |
+| mac | VARCHAR(17) PK | lowercase `xx:xx:xx:xx:xx:xx`, required, never all-zeros |
 | serial | VARCHAR(255) | /proc/cpuinfo serial |
 | hostname | VARCHAR(255) | |
-| position | VARCHAR(6) UNIQUE | `XX-YYY` room-unit slot, primary identifier |
+| position | VARCHAR(20) UNIQUE | plain number (1–10 digits) or legacy `XX-YYY`; renameable; used in API paths |
 | pi_version | SMALLINT | 2/3/4/5 |
 | current_ip | INET | |
 | status | VARCHAR(20) | `reachable` / `unreachable`, default `unreachable` |
 | last_seen | TIMESTAMP | |
 | tags | TEXT[] | default `{}` |
+| cpu_1m / cpu_5m / cpu_15m | DOUBLE PRECISION | load %, from last health check |
+| mem_percent / temp_c | DOUBLE PRECISION | from last health check |
 | created_at / updated_at | TIMESTAMP | |
 
 Indexes: `status`, `tags` (GIN), `position`.
@@ -40,52 +46,22 @@ Append-only audit log — a `DO INSTEAD NOTHING` rule blocks all `DELETE`s.
 
 Indexes: `timestamp DESC`, `user`, `status`.
 
+## `scheduled_tasks`
+
+| Column | Type | Notes |
+|--------|------|-------|
+| id | SERIAL PK | |
+| name | VARCHAR(255) | |
+| cron | VARCHAR(100) | cron expression |
+| task_type | VARCHAR(20) | `command` / `health` / `discovery` |
+| command | TEXT | for `command` tasks |
+| pis | TEXT[] | positions, default `{}` |
+| enabled | BOOLEAN | default true |
+| last_run | TIMESTAMP | |
+| last_status | VARCHAR(20) | |
+| last_action_id | INT | `actions_log.id` of last run |
+| created_at | TIMESTAMP | |
+
 ## Raw DDL
 
-```sql
--- raspberries
-CREATE TABLE IF NOT EXISTS raspberries (
-    id          SERIAL PRIMARY KEY,
-    mac         VARCHAR(17)  NOT NULL,
-    serial      VARCHAR(255),
-    hostname    VARCHAR(255),
-    position    VARCHAR(6)   NOT NULL UNIQUE,
-    pi_version  SMALLINT,
-    current_ip  INET,
-    status      VARCHAR(20)  NOT NULL DEFAULT 'unreachable'
-                    CHECK (status IN ('reachable', 'unreachable')),
-    last_seen   TIMESTAMP,
-    tags        TEXT[]       NOT NULL DEFAULT '{}',
-    created_at  TIMESTAMP    NOT NULL DEFAULT NOW(),
-    updated_at  TIMESTAMP    NOT NULL DEFAULT NOW()
-);
-
-CREATE INDEX IF NOT EXISTS idx_raspberries_status   ON raspberries (status);
-CREATE INDEX IF NOT EXISTS idx_raspberries_tags     ON raspberries USING GIN (tags);
-CREATE INDEX IF NOT EXISTS idx_raspberries_position ON raspberries (position);
-
--- actions_log
-CREATE TABLE IF NOT EXISTS actions_log (
-    id            SERIAL PRIMARY KEY,
-    timestamp     TIMESTAMP    NOT NULL DEFAULT NOW(),
-    "user"        VARCHAR(255) NOT NULL DEFAULT 'admin',
-    pis_selected  TEXT[]       NOT NULL,
-    action        VARCHAR(50)  NOT NULL
-                      CHECK (action IN ('kill','restart','execute','health','status','discovery')),
-    command       TEXT,
-    exit_code     INT,
-    stdout        TEXT,
-    stderr        TEXT,
-    status        VARCHAR(20)  NOT NULL
-                      CHECK (status IN ('success','fail','partial_fail','running','queued')),
-    retry_count   SMALLINT     NOT NULL DEFAULT 0,
-    duration_ms   INT
-);
-
-CREATE INDEX IF NOT EXISTS idx_actions_log_timestamp ON actions_log (timestamp DESC);
-CREATE INDEX IF NOT EXISTS idx_actions_log_user      ON actions_log ("user");
-CREATE INDEX IF NOT EXISTS idx_actions_log_status    ON actions_log (status);
-
-CREATE OR REPLACE RULE no_delete_actions_log AS
-    ON DELETE TO actions_log DO INSTEAD NOTHING;
-```
+See [`migrations/`](https://github.com/ArsuMinSo/raspberry-pi-controller/tree/main/migrations) — `001_init.sql` then `002_mac_pk.sql`.

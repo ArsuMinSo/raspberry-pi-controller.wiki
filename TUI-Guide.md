@@ -58,7 +58,7 @@ Visible when *SSH probe* is checked:
 ### Adding discovered Pis
 
 - **Single add** (`a`, no selection): opens Add Pi form pre-filled with IP, hostname, Pi version, MAC. Position defaults to next free `00-NNN` slot.
-- **Bulk add** (`a`, rows selected): assigns sequential `00-NNN` positions automatically, skips already-registered MACs, reports skip reasons.
+- **Bulk add** (`a`, rows selected): assigns sequential `00-NNN` positions automatically, skips already-registered MACs, reports skip reasons. Pis with no MAC (scanned without SSH probe) are skipped with a warning — MAC is required.
 
 Already-registered Pis with matching IPs get hostname/MAC/Pi version/serial refreshed automatically after a scan. Non-responding Pis are marked `unreachable`.
 
@@ -142,11 +142,6 @@ Live-edit SSH and network config without restarting the backend. Saved to `confi
 
 ## Position Format
 
-Every Pi has a **position** — a 6-character slot `XX-YYY`:
+Every Pi has a **position**, either a plain number of 1–10 digits (e.g. `42`) or the legacy room-unit slot `XX-YYY` (e.g. `01-003` = room 1, unit 3; `00` = uncategorised). Positions are unique and can be renamed from the edit form. The Home grid sorts them numerically (`9` before `10`). Newly discovered, unassigned Pis get an auto `00-NNN` slot.
 
-| Part | Meaning |
-|------|---------|
-| `XX` | Room / zone (01–99, or 00 for uncategorised) |
-| `YYY` | Unit number within that zone (001–999) |
-
-Example: `01-003` = room 1, unit 3. Positions are unique; MACs are not (shared prefixes, re-imaged devices). **Position is the primary identifier** for all operations. Newly discovered, unassigned Pis get an auto `00-NNN` slot.
+The **MAC address** is required and unique (it's the database key); the all-zeros placeholder is rejected. A health check refreshes a Pi's MAC from the device unless another Pi already holds it (logged, skipped).

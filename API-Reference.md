@@ -7,10 +7,10 @@ Full interactive docs at `http://localhost:8000/docs` (Swagger UI, live from the
 | `GET` | `/health` | Backend + DB liveness |
 | `GET` | `/pi/list` | List Pis (status/tags/version filter, paginated) |
 | `GET` | `/pi/{position}/status` | Single Pi detail |
-| `POST` | `/pi` | Create Pi |
-| `PATCH` | `/pi/{position}` | Update Pi fields |
+| `POST` | `/pi` | Create Pi — `mac` required, unique, not all-zeros (409 on duplicate position/MAC) |
+| `PATCH` | `/pi/{position}` | Update Pi fields; `position` in body renames it (409 if taken) |
 | `DELETE` | `/pi/{position}` | Delete Pi |
-| `POST` | `/pi/bulk` | Bulk create with MAC deduplication |
+| `POST` | `/pi/bulk` | Bulk create — skips duplicate positions/MACs per item |
 | `POST` | `/pi/deploy-key` | Deploy SSH public key via password auth |
 | `POST` | `/command/execute` | Run shell command on Pis |
 | `GET` | `/command/{action_id}` | Get command results |

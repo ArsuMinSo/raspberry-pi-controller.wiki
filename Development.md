@@ -45,7 +45,8 @@ pi-controller/
 │   ├── test_database.py
 │   └── test_ssh_executor.py
 ├── migrations/
-│   └── 001_init.sql          DDL — see [[Database Schema]]
+│   ├── 001_init.sql          DDL — see [[Database Schema]]
+│   └── 002_mac_pk.sql        MAC primary key, stats columns, scheduled_tasks
 ├── scripts/
 │   ├── deploy.sh              see [[Deployment]]
 │   └── setup_db.sh
@@ -64,13 +65,13 @@ source .venv/bin/activate
 pytest tests/ -v
 ```
 
-Tests use an in-memory SQLite database and mocked SSH — no live Pis or running PostgreSQL required.
+SSH is mocked — no live Pis needed. DB/API tests need a PostgreSQL test database (`TEST_DATABASE_URL`, default `postgresql://pi_controller:test@localhost/pi_controller_test`); the fixture drops and rebuilds tables from `migrations/*.sql`.
 
 ## Locked Design Decisions
 
 From project working memory (`CLAUDE.md`) — current implementation has evolved past some of these, noted where applicable:
 
-- Position (`XX-YYY`) is the primary identifier, not MAC — MAC is not unique
+- ~~Position (`XX-YYY`) is the primary identifier, MAC not unique~~ — **superseded:** MAC is the DB primary key (unique, required); position (number or legacy `XX-YYY`) is the unique, renameable handle used in UI/API
 - Append-only audit log — no deletes (enforced by a DB rule, not just app logic)
 - Trust admin: no shell sanitization on executed commands
 - Single user (`admin`) — multi-user is a future v2 idea

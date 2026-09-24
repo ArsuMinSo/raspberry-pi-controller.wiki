@@ -29,9 +29,13 @@ CREATE DATABASE pi_controller OWNER pi_controller;
 GRANT ALL ON SCHEMA public TO pi_controller;
 ```
 
-Tables are created automatically on first backend start (see `migrations/001_init.sql`, or [[Database Schema]]).
+Then apply the migrations in order (see [[Database Schema]]):
 
-There's also a helper script: `scripts/setup_db.sh`.
+```bash
+for f in migrations/*.sql; do psql -v ON_ERROR_STOP=1 -U pi_controller -d pi_controller -f "$f"; done
+```
+
+`scripts/setup_db.sh` does both steps (create user/DB, apply migrations).
 
 ## Configuration
 
@@ -85,4 +89,4 @@ source .venv/bin/activate
 pytest tests/ -v
 ```
 
-Tests use an in-memory SQLite database and mocked SSH. No live Pis or running PostgreSQL required.
+SSH is mocked (no live Pis). DB/API tests need a PostgreSQL test database — `TEST_DATABASE_URL`, default `postgresql://pi_controller:test@localhost/pi_controller_test`; tables are dropped and rebuilt from `migrations/*.sql`.
