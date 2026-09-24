@@ -12,13 +12,22 @@ sudo bash scripts/deploy.sh
 
 1. Checks prerequisites: `git`, `python3`, `pip3`, `psql`
 2. Creates system user `pi_controller` (no login shell, no home dir)
-3. Clones (or `git pull --ff-only` on re-run) into `/opt/pi-controller`
+3. Clones (or `git pull --ff-only` on re-run) into `/opt/pi-controller` — on re-run, `config.yaml` is backed up first (see below)
 4. Creates venv at `/opt/pi-controller/.venv`, installs `requirements.txt`
-5. Creates `.env` (prompts for `DB_PASSWORD` if missing), `chmod 600`
-6. Runs `scripts/setup_db.sh` to provision PostgreSQL
-7. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
+5. Merges the backed-up settings into the new `config.yaml`
+6. Creates `.env` (prompts for `DB_PASSWORD` if missing), `chmod 600`
+7. Runs `scripts/setup_db.sh` to provision PostgreSQL
+8. Writes `/etc/systemd/system/pi-controller.service`, enables + restarts it
 
-Re-running the script is safe — it updates the existing install and reuses the existing `.env`.
+Re-running the script is safe — it updates the existing install.
+
+## Settings persist across updates
+
+- **`.env`** (`DB_PASSWORD`) is gitignored and only created on first install — never overwritten.
+- **`config.yaml`** is tracked in git but rewritten by the TUI Settings screen. Before `git pull`, `deploy.sh` copies it to `config.yaml.bak-<timestamp>` and resets the tracked file so the pull can fast-forward. After the pull it merges the two: **every existing value is kept**, and options newly added by the update get their defaults. If the pull fails, the backup is restored and the deploy stops.
+- Backups are not deleted automatically — clean up old `config.yaml.bak-*` files when you like.
+
+> ⚠ `setup_db.sh` runs on every deploy and applies all `migrations/*.sql`. Back up the DB before updating across a schema change (e.g. `002_mac_pk.sql`) — see [[Database Schema]].
 
 ## systemd unit
 
