@@ -17,7 +17,8 @@ sudo bash scripts/deploy.sh
 5. Builds `config.yaml`: first install copies `config.example.yaml`; updates merge the backup over `config.example.yaml`
 6. Creates `.env` if missing — prompts for `DB_PASSWORD` **3 times** (all must match, no `'`), stores it single-quoted, `chmod 600`
 7. Runs `scripts/setup_db.sh`: creates role + DB, backs up the DB (`/var/backups/pi-controller/`) if migrations are pending, applies only new migrations
-8. Creates the TUI break-glass key `/opt/pi-controller/.tui-key` if missing and lists web users
+8. Installs the newest web page release (GitHub `web-*`, commit contained in the deployed code; checksum verified; keeps last 3) — see [[Web Page]]
+8b. Creates the TUI break-glass key `/opt/pi-controller/.tui-key` if missing and lists web users
 9. Installs nginx (if missing), writes `/etc/nginx/sites-available/pi-controller` + `snippets/pi-controller-proxy.conf`, disables the default site, `nginx -t`, reload
 10. Writes `/etc/systemd/system/pi-controller.service` (uvicorn on `127.0.0.1:8000` when nginx is up), enables + restarts it
 
